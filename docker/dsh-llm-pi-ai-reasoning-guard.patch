@@ -1,6 +1,6 @@
 --- a/lib/index.js
 +++ b/lib/index.js
-@@ -1990,7 +1990,12 @@
+@@ -2281,7 +2281,12 @@
  				...options,
  				tools: [ANTHROPIC_TOOL_UPDATE_PLACEHOLDER, ...tools]
  			} : options;

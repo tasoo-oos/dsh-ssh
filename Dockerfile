@@ -4,7 +4,7 @@
 #
 # Build:  docker build --build-arg DSH_SSH_REF=beta -t dsh:beta .
 # Probe:  docker exec <ctr> dsh --profile web --dump-config | grep ssh-remote
-ARG NODE_IMAGE=node:24-bookworm-slim@sha256:934240a162082fd8b8a2f90cd5114446443f1eba1c5378f6687167ca405e6584
+ARG NODE_IMAGE=node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
 
 FROM ${NODE_IMAGE} AS plugin
 RUN apt-get update \
@@ -29,7 +29,7 @@ RUN mkdir -p /out \
 # image bakes only the dsh-ssh plugin again.
 FROM ${NODE_IMAGE} AS runtime
 ARG NODE_IMAGE
-ARG DSH_VERSION=0.2.2-rc.5
+ARG DSH_VERSION=0.3.0-rc.1
 ARG PNPM_VERSION=11.22.0
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
@@ -38,7 +38,7 @@ RUN apt-get update \
 RUN npm install -g "@deepseek-ai/dsh@${DSH_VERSION}" "pnpm@${PNPM_VERSION}" \
  && dsh --version
 
-# dsh 0.2.2 has no per-model default reasoning: a route's `reasoning`
+# dsh 0.2.x and 0.3.0 have no per-model default reasoning: a route's `reasoning`
 # applies to every model on it, and a level a model cannot take is refused
 # (UNSUPPORTED_REASONING_EFFORT) rather than ignored — so a route default
 # cannot sit beside a non-reasoning model. This guard binds the route default
