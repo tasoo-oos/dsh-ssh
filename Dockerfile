@@ -29,7 +29,7 @@ RUN mkdir -p /out \
 # image bakes only the dsh-ssh plugin again.
 FROM ${NODE_IMAGE} AS runtime
 ARG NODE_IMAGE
-ARG DSH_VERSION=0.3.0-rc.1
+ARG DSH_VERSION=0.3.0-rc.2
 ARG PNPM_VERSION=11.22.0
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
