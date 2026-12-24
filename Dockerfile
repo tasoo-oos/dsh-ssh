@@ -29,7 +29,7 @@ RUN mkdir -p /out \
 # image bakes only the dsh-ssh plugin again.
 FROM ${NODE_IMAGE} AS runtime
 ARG NODE_IMAGE
-ARG DSH_VERSION=0.3.0-rc.2
+ARG DSH_VERSION=0.3.0-rc.5
 ARG PNPM_VERSION=11.22.0
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
@@ -48,6 +48,13 @@ COPY docker/dsh-llm-pi-ai-reasoning-guard.patch /tmp/
 RUN cd /usr/local/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-llm-pi-ai \
  && git apply --verbose /tmp/dsh-llm-pi-ai-reasoning-guard.patch \
  && grep -q 'options.reasoningEffort === void 0 && !model.reasoning' lib/index.js
+
+# The all-SSH deployment opts in with DSH_SSH_RIPGREP=1. Resolve rg on
+# the workspace host instead of passing it an absolute path from this image.
+COPY docker/dsh-util-ripgrep-ssh.patch docker/test-ripgrep.mjs /tmp/
+RUN cd /usr/local/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-util-ripgrep \
+ && git apply --verbose /tmp/dsh-util-ripgrep-ssh.patch \
+ && node /tmp/test-ripgrep.mjs "$PWD/lib/index.js"
 COPY --from=plugin /out/dsh-ssh-*.tgz /opt/dsh/pkgs/
 COPY --from=plugin /src/.built-from /opt/dsh/dsh-ssh.rev
 # Bake the web profile so the runtime needs no package manager or network.
