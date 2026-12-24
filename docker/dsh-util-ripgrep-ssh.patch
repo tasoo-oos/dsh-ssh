@@ -1,0 +1,13 @@
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -29,7 +29,9 @@
+ * @returns the live subprocess handle; resolution and synchronous spawn failures reject.
+ */
+ async function spawnRipgrep(subprocess, spec) {
+-	const executable = await resolveRgPath();
++	// In the all-SSH deployment, the subprocess PATH belongs to the workspace
++	// host; the bundled binary only exists on the controller.
++	const executable = process.env.DSH_SSH_RIPGREP === "1" ? "rg" : await resolveRgPath();
+ 	return subprocess.spawn({
+ 		...spec,
+ 		argv: [

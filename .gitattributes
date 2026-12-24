@@ -1,0 +1,2 @@
+# Unified diff context begins with a space, before any original tab indent.
+docker/*.patch whitespace=-space-before-tab
