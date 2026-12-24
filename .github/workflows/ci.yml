@@ -19,6 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: node --import tsx --test tests/subprocess-stdin.test.mjs
 
   pack:
     name: publishable payload
