@@ -30,7 +30,8 @@ function normalizeSignal(signal: string | null | undefined): NodeJS.Signals | nu
  * Build the remote command text: change to the working directory, then replace
  * the environment with the scrubbed remote base plus explicit entries and exec
  * the argv. `env -i` prevents credential-shaped remote names from leaking into
- * the child; the scrubbed base restores PATH and HOME.
+ * the child; the scrubbed base restores PATH and HOME. Use `/dev/null` for
+ * ignored stdin so commands that detect a pipe do not read the SSH channel.
  * @param ssh - connection owner backing this execution world.
  * @param cwd - resolved absolute remote working directory.
  * @param spec - fully resolved subprocess request.
@@ -40,7 +41,8 @@ async function buildCommand(ssh: SshTransport, cwd: string, spec: SubprocessSpaw
   const remote = await readRemoteEnvironment(ssh)
   const environment = serializeEnvironment(scrubRemoteEnvironment(remote), spec.env)
   const argv = spec.argv.map(quoteShellArg).join(' ')
-  return `cd -- ${quoteShellArg(cwd)} && exec env -i -- ${environment} ${argv}`
+  const stdin = spec.stdio.stdin === 'ignore' ? ' </dev/null' : ''
+  return `cd -- ${quoteShellArg(cwd)} && exec env -i -- ${environment} ${argv}${stdin}`
 }
 
 /** SSH-backed subprocess handle. The channel does not expose a remote pid, so `pid` is `-1`. */
